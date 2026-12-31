@@ -1,0 +1,486 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Notifications | CodeVenture CRM</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/intern.css">
+
+    <style>
+        :root {
+            --nt-accent: #6d28d9;
+            --nt-accent-2: #0ea5e9;
+            --nt-ink: #0f172a;
+            --nt-muted: #6b7280;
+            --nt-line: #e5e7eb;
+            --nt-surface: #ffffff;
+            --nt-bg: #f5f3ff;
+        }
+
+        body.dashboard-body {
+            background: var(--nt-bg);
+        }
+
+        /* Fixed sidebar structure */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            min-height: 100vh;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 auto;
+        }
+
+        .sidebar-nav .nav-item {
+            order: 0;
+            flex-shrink: 0;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            transform: none !important;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+
+        /* Page heading */
+        .page-heading h3 {
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        #refreshNotificationsButton {
+            border: 1px solid #c7bdf8;
+            color: var(--nt-accent);
+            border-radius: 12px;
+            font-weight: 700;
+            background: #fff;
+            padding: 0.55rem 1.05rem;
+            transition: all 0.15s ease;
+        }
+
+        #refreshNotificationsButton:hover {
+            background: linear-gradient(135deg, var(--nt-accent), var(--nt-accent-2));
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        /* Stat cards */
+        .page-content > .row.g-3.mb-4 > [class*="col-"] > .card {
+            position: relative;
+            background: var(--nt-surface);
+            border: 1px solid var(--nt-line) !important;
+            border-radius: 18px !important;
+            padding: 22px !important;
+            box-shadow: 0 12px 28px -20px rgba(15, 23, 42, 0.25) !important;
+            overflow: hidden;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .page-content > .row.g-3.mb-4 > [class*="col-"] > .card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--nt-accent), var(--nt-accent-2));
+        }
+
+        .page-content > .row.g-3.mb-4 > [class*="col-"] > .card:hover {
+            transform: translateY(-3px);
+            border-color: #c7bdf8 !important;
+            box-shadow: 0 18px 34px -20px rgba(109, 40, 217, 0.45) !important;
+        }
+
+        .page-content > .row.g-3.mb-4 small.text-muted {
+            font-size: 11px !important;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--nt-muted) !important;
+        }
+
+        .page-content > .row.g-3.mb-4 h3 {
+            font-size: 1.7rem;
+            line-height: 1.1;
+        }
+
+        /* Notification history card */
+        .page-content > .card.border-0.shadow-sm {
+            position: relative;
+            background: var(--nt-surface);
+            border: 1px solid var(--nt-line) !important;
+            border-radius: 18px !important;
+            box-shadow: 0 12px 30px -20px rgba(15, 23, 42, 0.25) !important;
+            overflow: hidden;
+        }
+
+        .page-content > .card.border-0.shadow-sm::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--nt-accent), var(--nt-accent-2));
+        }
+
+        .page-content > .card.border-0.shadow-sm .card-header {
+            padding: 22px 22px 8px !important;
+            background: transparent !important;
+        }
+
+        .page-content > .card.border-0.shadow-sm .card-header h5 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .page-content > .card.border-0.shadow-sm .card-header small {
+            font-size: 0.85rem;
+            color: var(--nt-muted) !important;
+        }
+
+        .page-content > .card.border-0.shadow-sm .card-body {
+            padding: 16px 22px 22px;
+        }
+
+        /* Mark all read */
+        #markAllReadButton {
+            border-radius: 12px;
+            border: 1px solid #a7f3d0;
+            color: #059669;
+            font-weight: 700;
+            padding: 0.5rem 0.9rem;
+            transition: all 0.15s ease;
+            background: #fff;
+        }
+
+        #markAllReadButton:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        /* Search and filter */
+        #notificationSearch,
+        #notificationFilter {
+            border-radius: 12px;
+            border: 1px solid var(--nt-line);
+            padding: 0.7rem 0.95rem;
+            font-size: 0.92rem;
+            background: #fafaff;
+            box-shadow: none;
+        }
+
+        #notificationSearch:focus,
+        #notificationFilter:focus {
+            border-color: var(--nt-accent);
+            box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.12);
+            background: #fff;
+        }
+
+        /* Notification items */
+        #notificationList > * {
+            border-radius: 16px !important;
+        }
+
+        #notificationList .card,
+        #notificationList .notification-item,
+        #notificationList > div[class*="border"] {
+            border: 1px solid var(--nt-line) !important;
+            border-radius: 16px !important;
+            background: var(--nt-surface);
+            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.25);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #notificationList .card:hover,
+        #notificationList .notification-item:hover,
+        #notificationList > div[class*="border"]:hover {
+            transform: translateY(-2px);
+            border-color: #c7bdf8 !important;
+            box-shadow: 0 16px 32px -20px rgba(109, 40, 217, 0.45);
+        }
+
+        /* Unread notification */
+        #notificationList .unread,
+        #notificationList .notification-item.unread {
+            border-left: 4px solid var(--nt-accent) !important;
+            background: linear-gradient(90deg, rgba(109, 40, 217, 0.06), #fff 40%);
+        }
+
+        /* Message */
+        #notificationMessage:not(:empty) {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* Sidebar unread badge */
+        .sidebar .badge.bg-danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+            font-weight: 700;
+            padding: 0.3rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .page-content > .card.border-0.shadow-sm .card-header,
+            .page-content > .card.border-0.shadow-sm .card-body {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="bi bi-code-slash"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">CODEVENTURE</h5>
+                <small class="text-muted">INTERN PORTAL</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MY WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="../intern-dashboard.html" class="nav-item">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="./google-meet.html" class="nav-item">
+                <i class="bi bi-camera-video"></i>
+                <span>Google Meet</span>
+            </a>
+
+            <a href="./tasks.html" class="nav-item">
+                <i class="bi bi-list-task"></i>
+                <span>My Tasks</span>
+            </a>
+
+            <a href="./exams.html" class="nav-item">
+                <i class="bi bi-journal-check"></i>
+                <span>My Exams</span>
+            </a>
+
+            <a href="./attendance.html" class="nav-item">
+                <i class="bi bi-calendar-check"></i>
+                <span>My Attendance</span>
+            </a>
+
+            <a href="./payments.html" class="nav-item">
+                <i class="bi bi-wallet2"></i>
+                <span>My Payments</span>
+            </a>
+
+            <a href="./certificates.html" class="nav-item">
+                <i class="bi bi-award"></i>
+                <span>My Certificates</span>
+            </a>
+
+            <a href="./notifications.html" class="nav-item active">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+                <span class="badge bg-danger ms-auto" id="unreadBadge" hidden>0</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <nav class="sidebar-nav">
+            <a href="./profile.html" class="nav-item">
+                <i class="bi bi-person-gear"></i>
+                <span>My Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+
+                <div class="user-avatar" id="internAvatar">I</div>
+
+                <div class="user-info">
+                    <strong id="internName">Intern</strong>
+                    <small>Intern Account</small>
+                </div>
+
+                <button class="logout-icon" id="logoutButton" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h6 class="mb-0 fw-bold">My Notifications</h6>
+                    <small class="text-muted">Stay updated with CodeVenture</small>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+                <div class="topbar-avatar" id="topbarAvatar">I</div>
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <div class="page-heading d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h3>My Notifications</h3>
+                    <p>View announcements, task updates and important messages.</p>
+                </div>
+
+                <button class="btn btn-outline-primary" id="refreshNotificationsButton">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+                </button>
+
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <small class="text-muted">Total Notifications</small>
+                        <h3 class="fw-bold mt-2 mb-0" id="totalNotifications">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <small class="text-muted">Unread</small>
+                        <h3 class="fw-bold text-warning mt-2 mb-0" id="unreadNotifications">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <small class="text-muted">Read</small>
+                        <h3 class="fw-bold text-success mt-2 mb-0" id="readNotifications">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- NOTIFICATION HISTORY -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white border-0 p-3">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <div>
+                            <h5 class="fw-bold mb-1">Notification History</h5>
+                            <small class="text-muted">Your latest messages and updates</small>
+                        </div>
+
+                        <button class="btn btn-sm btn-outline-success" id="markAllReadButton">
+                            <i class="bi bi-check2-all me-1"></i>
+                            Mark All as Read
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-6">
+                            <input
+                                type="search"
+                                class="form-control"
+                                id="notificationSearch"
+                                placeholder="Search notifications..."
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <select class="form-select" id="notificationFilter">
+                                <option value="all">All Notifications</option>
+                                <option value="unread">Unread</option>
+                                <option value="read">Read</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div id="notificationList">
+
+                        <div class="text-center text-muted py-5">
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            Loading notifications...
+                        </div>
+
+                    </div>
+
+                    <p id="notificationMessage" class="small mt-3 mb-0"></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module" src="../js/intern-notifications.js"></script>
+
+</body>
+</html>
+```

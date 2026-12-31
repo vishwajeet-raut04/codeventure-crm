@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Holiday Management | CodeVenture</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/admin.css">
+
+    <style>
+        .holiday-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .holiday-stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .holiday-stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .holiday-stat-icon.red {
+            background: #fff0f0;
+            color: #dc3545;
+        }
+
+        .holiday-stat-icon.blue {
+            background: #eef4ff;
+            color: #0d6efd;
+        }
+
+        .holiday-stat-icon.green {
+            background: #eaf8ef;
+            color: #198754;
+        }
+
+        .holiday-stat-card h3 {
+            font-size: 27px;
+            font-weight: 700;
+            margin: 3px 0 0;
+        }
+
+        .holiday-content-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+            margin-bottom: 24px;
+        }
+
+        .holiday-content-card .form-control,
+        .holiday-content-card .form-select {
+            min-height: 44px;
+        }
+
+        .holiday-table th {
+            background: #f8f9fc;
+            white-space: nowrap;
+        }
+
+        .holiday-table td {
+            vertical-align: middle;
+        }
+
+        .holiday-page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .holiday-page-heading h2 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .holiday-page-heading p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        @media(max-width: 768px) {
+            .holiday-stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .holiday-content-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- ADMIN SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="bi bi-code-slash"></i>
+            </div>
+
+            <div>
+                <h5>CODEVENTURE</h5>
+                <small>CRM SYSTEM</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="../admin-dashboard.html" class="nav-item">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="../admin-dashboard.html#joinUsSection" class="nav-item">
+                <i class="bi bi-camera-video"></i>
+                <span>Join Us</span>
+            </a>
+
+            <a href="interns.html" class="nav-item">
+                <i class="bi bi-people"></i>
+                <span>Intern Management</span>
+            </a>
+
+            <a href="tasks.html" class="nav-item">
+                <i class="bi bi-list-task"></i>
+                <span>Task Management</span>
+            </a>
+
+            <a href="attendance.html" class="nav-item">
+                <i class="bi bi-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="holidays.html" class="nav-item active">
+                <i class="bi bi-calendar-event"></i>
+                <span>Holiday Management</span>
+            </a>
+
+            <a href="payments.html" class="nav-item">
+                <i class="bi bi-wallet2"></i>
+                <span>Payments</span>
+            </a>
+
+            <a href="certificates.html" class="nav-item">
+                <i class="bi bi-award"></i>
+                <span>Certificates</span>
+            </a>
+
+            <a href="notifications.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+            </a>
+
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+
+                <div class="user-avatar">A</div>
+
+                <div class="user-info">
+                    <strong id="adminName">Administrator</strong>
+                    <small>Admin</small>
+                </div>
+
+                <button id="logoutButton" class="logout-icon" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h4>Holiday Management</h4>
+                    <p>Manage company holidays and working days</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="icon-button" title="Notifications"
+                    type="button"
+                    onclick="location.href='./notifications.html'">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="topbar-avatar">A</div>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <div class="holiday-page-heading">
+                <div>
+                    <h2>Holiday Management</h2>
+                    <p>Manage company holidays and flexible working days.</p>
+                </div>
+
+                <button class="btn btn-primary" id="refreshHolidaysButton">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="holiday-stats-grid">
+
+                <div class="holiday-stat-card">
+                    <div class="holiday-stat-icon red">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-0">Total Holidays</p>
+                        <h3 id="totalHolidays">0</h3>
+                    </div>
+                </div>
+
+                <div class="holiday-stat-card">
+                    <div class="holiday-stat-icon blue">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-0">Working Day Overrides</p>
+                        <h3 id="totalWorkingOverrides">0</h3>
+                    </div>
+                </div>
+
+                <div class="holiday-stat-card">
+                    <div class="holiday-stat-icon green">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                    <div>
+                        <p class="text-muted mb-0">Upcoming Holidays</p>
+                        <h3 id="upcomingHolidays">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ADD / EDIT FORM -->
+            <div class="holiday-content-card">
+
+                <div class="card-heading mb-4">
+                    <div>
+                        <h5 id="formHeading">
+                            <i class="bi bi-calendar-plus me-2"></i>
+                            Add Holiday / Working Day
+                        </h5>
+                        <p>Add a holiday or override a weekend as a working day.</p>
+                    </div>
+                </div>
+
+                <form id="holidayForm">
+
+                    <input type="hidden" id="holidayId">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label for="holidayDate" class="form-label">Date *</label>
+                            <input type="date"
+                                class="form-control"
+                                id="holidayDate"
+                                required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="holidayTitle" class="form-label">Title *</label>
+                            <input type="text"
+                                class="form-control"
+                                id="holidayTitle"
+                                placeholder="e.g. Diwali Holiday / Saturday Training"
+                                maxlength="150"
+                                required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="dayType" class="form-label">Day Type *</label>
+                            <select class="form-select" id="dayType" required>
+                                <option value="holiday">Holiday</option>
+                                <option value="working_day">Working Day</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 d-flex flex-wrap gap-2">
+
+                            <button type="submit" class="btn btn-primary" id="saveHolidayButton">
+                                <i class="bi bi-save me-1"></i>
+                                Save
+                            </button>
+
+                            <button type="button"
+                                class="btn btn-outline-secondary d-none"
+                                id="cancelEditButton">
+                                Cancel Edit
+                            </button>
+
+                        </div>
+
+                    </div>
+                </form>
+
+                <div id="holidayMessage" class="mt-3" role="status"></div>
+
+            </div>
+
+            <!-- DEFAULT RULES -->
+            <div class="alert alert-info d-flex align-items-start gap-2">
+                <i class="bi bi-info-circle-fill mt-1"></i>
+                <div>
+                    <strong>Default Rules</strong><br>
+                    Monday to Friday = Working Day.<br>
+                    Saturday and Sunday = Holiday.<br>
+                    Admin override केल्यास त्या तारखेचा निवडलेला Day Type लागू होईल.
+                </div>
+            </div>
+
+            <!-- HOLIDAY CALENDAR -->
+            <div class="holiday-content-card">
+
+                <div class="card-heading mb-4">
+                    <div>
+                        <h5>Holiday Calendar</h5>
+                        <p>View and manage all declared holidays and working days.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
+                    <input type="text"
+                        id="holidaySearch"
+                        class="form-control"
+                        style="max-width:280px"
+                        placeholder="Search date or title...">
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover holiday-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Title</th>
+                                <th>Day Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="holidaysTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    Loading holidays...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="../js/holidays.js"></script>
+
+</body>
+</html>

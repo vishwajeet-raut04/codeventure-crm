@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Intern Management | CodeVenture CRM</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="bi bi-code-slash"></i>
+            </div>
+
+            <div>
+                <h5>CODEVENTURE</h5>
+                <small>CRM SYSTEM</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+    <a href="../admin-dashboard.html" class="nav-item">
+        <i class="bi bi-grid"></i>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="../admin-dashboard.html#joinUsSection" class="nav-item">
+        <i class="bi bi-camera-video"></i>
+        <span>Join Us</span>
+    </a>
+
+    <a href="./interns.html" class="nav-item active">
+        <i class="bi bi-people"></i>
+        <span>Intern Management</span>
+    </a>
+
+    <a href="./tasks.html" class="nav-item">
+        <i class="bi bi-list-task"></i>
+        <span>Task Management</span>
+    </a>
+
+    <a href="./attendance.html" class="nav-item">
+        <i class="bi bi-calendar-check"></i>
+        <span>Attendance</span>
+    </a>
+
+    <a href="./payments.html" class="nav-item">
+        <i class="bi bi-wallet2"></i>
+        <span>Payments</span>
+    </a>
+
+    <a href="./certificates.html" class="nav-item">
+        <i class="bi bi-award"></i>
+        <span>Certificates</span>
+    </a>
+
+    <a href="./notifications.html" class="nav-item">
+        <i class="bi bi-bell"></i>
+        <span>Notifications</span>
+    </a>
+
+    <a href="./reports.html" class="nav-item">
+        <i class="bi bi-bar-chart"></i>
+        <span>Reports</span>
+    </a>
+
+</nav>
+        <div class="sidebar-label">SYSTEM</div>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+
+                <div class="user-avatar" id="userAvatar">A</div>
+
+                <div class="user-info">
+                    <strong id="userName">Administrator</strong>
+                    <small>Admin</small>
+                </div>
+
+                <button class="logout-icon" id="logoutButton" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h4>Intern Management</h4>
+                    <p>Manage your CodeVenture interns</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="icon-button" title="Notifications"
+                    onclick="location.href='./notifications.html'">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="topbar-avatar" id="topbarAvatar">A</div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <!-- PAGE HEADING -->
+            <div class="page-heading">
+
+                <div>
+                    <h2>All Interns</h2>
+                    <p>Add, update and manage internship students.</p>
+                </div>
+
+                <button class="btn btn-primary" id="addInternButton">
+                    <i class="bi bi-person-plus"></i>
+                    Add New Intern
+                </button>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-grid mb-4">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <div>
+                        <p>Total Interns</p>
+                        <h3 id="totalInterns">0</h3>
+                        <small>All registered interns</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <div>
+                        <p>Active Interns</p>
+                        <h3 id="activeInterns">0</h3>
+                        <small>Currently active</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-person-dash"></i>
+                    </div>
+                    <div>
+                        <p>Inactive Interns</p>
+                        <h3 id="inactiveInterns">0</h3>
+                        <small>Inactive accounts</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- INTERN TABLE -->
+            <div class="content-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h5>Intern Directory</h5>
+                        <p>View and manage all registered interns.</p>
+                    </div>
+
+                </div>
+
+
+                <!-- FILTERS -->
+                <div class="row g-3 mb-4">
+
+                    <div class="col-lg-5 col-md-6">
+
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input
+                                type="search"
+                                id="internSearch"
+                                class="form-control"
+                                placeholder="Search name, Login ID or phone..."
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-3">
+
+                        <select id="internStatusFilter" class="form-select">
+
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-3">
+
+                        <select id="internCourseFilter" class="form-select">
+
+                            <option value="all">All Courses</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-1 col-md-12">
+
+                        <button class="btn btn-light border w-100"
+                            id="refreshInternsButton" title="Refresh">
+
+                            <i class="bi bi-arrow-clockwise"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TABLE -->
+                <div class="table-responsive">
+
+                    <table class="table dashboard-table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>INTERN</th>
+                                <th>LOGIN ID</th>
+                                <th>PHONE</th>
+                                <th>COURSE</th>
+                                <th>JOINING DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="internTableBody">
+
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    Loading interns...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+                <div id="internMessage" class="mt-3" role="status"></div>
+
+
+                <!-- PAGINATION -->
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+
+                    <small id="internRecordCount" class="text-muted">
+                        Showing 0 interns
+                    </small>
+
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary"
+                            id="previousPageButton" disabled>
+                            Previous
+                        </button>
+
+                        <button class="btn btn-sm btn-outline-secondary"
+                            id="nextPageButton" disabled>
+                            Next
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ADD / EDIT INTERN MODAL -->
+<div class="modal fade" id="internModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+                    <h5 class="modal-title" id="internModalTitle">
+                        Add New Intern
+                    </h5>
+
+                    <small class="text-muted">
+                        Enter intern personal and account details.
+                    </small>
+                </div>
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="internForm">
+
+                    <input type="hidden" id="internId">
+
+                    <h6 class="mb-3">Personal Information</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Full Name *</label>
+
+                            <input
+                                type="text"
+                                id="internFullName"
+                                class="form-control"
+                                placeholder="Enter full name"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Email Address</label>
+
+                            <input
+                                type="email"
+                                id="internEmail"
+                                class="form-control"
+                                placeholder="example@gmail.com"
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Phone Number</label>
+
+                            <input
+                                type="tel"
+                                id="internPhone"
+                                class="form-control"
+                                placeholder="Enter phone number"
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Address</label>
+
+                            <input
+                                type="text"
+                                id="internAddress"
+                                class="form-control"
+                                placeholder="Enter address"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+                    <h6 class="mb-3">Internship Information</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Course *</label>
+
+                            <select id="internCourse" class="form-select" required>
+
+                                <option value="">Select Course</option>
+                                <option value="Flutter Development">Flutter Development</option>
+                                <option value="Web Development">Web Development</option>
+                                <option value="UI/UX Design">UI/UX Design</option>
+                                <option value="Digital Marketing">Digital Marketing</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Joining Date *</label>
+
+                            <input
+                                type="date"
+                                id="internJoiningDate"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Internship Duration</label>
+
+                            <select id="internDuration" class="form-select">
+
+                                <option value="1 Month">1 Month</option>
+                                <option value="2 Months">2 Months</option>
+                                <option value="3 Months" selected>3 Months</option>
+                                <option value="6 Months">6 Months</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Status</label>
+
+                            <select id="internStatus" class="form-select">
+
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+                    <h6 class="mb-3">Login Credentials</h6>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">Login ID *</label>
+
+                            <input
+                                type="text"
+                                id="internLoginId"
+                                class="form-control"
+                                placeholder="Enter Login ID"
+                                minlength="3"
+                                maxlength="50"
+                                required
+                            >
+
+                            <small class="text-muted">
+                                Admin will provide the Login ID.
+                            </small>
+
+                        </div>
+
+                        <div class="col-md-6" id="passwordField">
+
+                            <label class="form-label">Initial Password *</label>
+
+                            <input
+                                type="password"
+                                id="internPassword"
+                                class="form-control"
+                                placeholder="Create initial password"
+                                minlength="8"
+                            >
+
+                            <small class="text-muted">
+                                Minimum 8 characters.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-light"
+                    data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-primary"
+                    id="saveInternButton">
+
+                    <i class="bi bi-check-circle"></i>
+                    Save Intern
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- VIEW INTERN MODAL -->
+<div class="modal fade" id="viewInternModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">Intern Details</h5>
+
+                <button class="btn-close"
+                    data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body" id="internDetails">
+
+                Loading details...
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="modal fade" id="deleteInternModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">Confirm Action</h5>
+
+                <button class="btn-close"
+                    data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p id="deleteInternMessage">
+                    Are you sure you want to deactivate this intern?
+                </p>
+
+                <input type="hidden" id="deleteInternId">
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button class="btn btn-light"
+                    data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button class="btn btn-danger"
+                    id="confirmDeleteInternButton">
+                    Confirm
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module" src="../js/interns.js"></script>
+
+</body>
+</html>

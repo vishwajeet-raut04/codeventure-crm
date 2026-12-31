@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Tasks | CodeVenture Intern Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/intern.css">
+
+    <style>
+        :root {
+            --tk-accent: #6d28d9;
+            --tk-accent-2: #0ea5e9;
+            --tk-ink: #0f172a;
+            --tk-muted: #6b7280;
+            --tk-line: #e5e7eb;
+            --tk-surface: #ffffff;
+            --tk-bg: #f5f3ff;
+        }
+
+        body.dashboard-body {
+            background: var(--tk-bg);
+        }
+
+        /* =================================
+           FIXED SIDEBAR - STABLE POSITION
+        ================================= */
+
+        .sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            bottom: 0 !important;
+
+            width: 255px !important;
+            min-width: 255px !important;
+            max-width: 255px !important;
+
+            height: 100vh !important;
+
+            display: flex !important;
+            flex-direction: column !important;
+
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+
+            flex: 0 0 255px !important;
+            flex-shrink: 0 !important;
+
+            box-sizing: border-box !important;
+            z-index: 1000 !important;
+
+            transition: transform 0.25s ease !important;
+        }
+
+        .sidebar-brand {
+            flex-shrink: 0 !important;
+        }
+
+        .sidebar-label {
+            flex-shrink: 0 !important;
+        }
+
+        .sidebar-nav {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+
+            width: 100% !important;
+            height: auto !important;
+            min-height: auto !important;
+
+            flex: 0 0 auto !important;
+            flex-shrink: 0 !important;
+
+            gap: 0 !important;
+            overflow: visible !important;
+
+            padding: 0 12px !important;
+            box-sizing: border-box !important;
+        }
+
+        .sidebar-nav .nav-item {
+            display: flex !important;
+            align-items: center !important;
+
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+
+            width: 100% !important;
+            min-width: 0 !important;
+
+            height: 44px !important;
+            min-height: 44px !important;
+            max-height: 44px !important;
+
+            flex: 0 0 44px !important;
+            flex-shrink: 0 !important;
+
+            order: 0 !important;
+            transform: none !important;
+
+            box-sizing: border-box !important;
+
+            padding: 0 13px !important;
+            margin: 0 0 4px 0 !important;
+            gap: 13px !important;
+
+            border-radius: 8px !important;
+            text-decoration: none !important;
+            white-space: nowrap !important;
+
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 550;
+
+            transition: background-color 0.2s ease, color 0.2s ease !important;
+        }
+
+        .sidebar-nav .nav-item i {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+
+            width: 20px !important;
+            min-width: 20px !important;
+
+            flex-shrink: 0 !important;
+            font-size: 17px !important;
+        }
+
+        .sidebar-nav .nav-item span {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+
+            flex: 1 !important;
+            min-width: 0 !important;
+
+            white-space: nowrap !important;
+        }
+
+        .sidebar-nav .nav-item:hover,
+        .sidebar-nav .nav-item:focus,
+        .sidebar-nav .nav-item.active {
+            background: #eff6ff !important;
+            color: #2563eb !important;
+            border-color: transparent !important;
+            transform: none !important;
+        }
+
+        /* MY EXAMS - ALWAYS VISIBLE */
+
+        #myExamsNavLink {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            order: 0 !important;
+        }
+
+        #myExamsNavLink span,
+        #myExamsNavLink i {
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        /* ACCOUNT AND USER SECTION */
+
+        .sidebar-bottom {
+            margin-top: auto !important;
+            flex-shrink: 0 !important;
+            position: relative !important;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            width: calc(100% - 255px) !important;
+            margin-left: 255px !important;
+            min-width: 0 !important;
+            flex: 1 !important;
+        }
+
+        /* =================================
+           TASK PAGE DESIGN
+        ================================= */
+
+        .page-heading h3 {
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        #refreshTasksButton {
+            border: 1px solid #c7bdf8;
+            color: var(--tk-accent);
+            border-radius: 12px;
+            font-weight: 700;
+            padding: 0.55rem 1rem;
+            background: #fff;
+            transition: all 0.15s ease;
+        }
+
+        #refreshTasksButton:hover {
+            background: linear-gradient(135deg, var(--tk-accent), var(--tk-accent-2));
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        .task-card {
+            position: relative;
+            border: 1px solid var(--tk-line);
+            border-radius: 18px;
+            background: var(--tk-surface);
+            box-shadow: 0 12px 28px -20px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+        }
+
+        .task-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--tk-accent), var(--tk-accent-2));
+        }
+
+        .task-card.card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .task-card.card:hover {
+            transform: translateY(-3px);
+            border-color: #c7bdf8;
+            box-shadow: 0 18px 34px -20px rgba(109, 40, 217, 0.45);
+        }
+
+        .task-card small {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .task-card h3 {
+            font-size: 1.7rem;
+            line-height: 1.1;
+        }
+
+        .task-card .form-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--tk-muted);
+        }
+
+        #taskSearch,
+        #taskStatusFilter {
+            border-radius: 12px;
+            border: 1px solid var(--tk-line);
+            padding: 0.65rem 0.9rem;
+            font-size: 0.92rem;
+            background: #fafaff;
+            box-shadow: none;
+        }
+
+        #taskSearch:focus,
+        #taskStatusFilter:focus {
+            border-color: var(--tk-accent);
+            box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.12);
+            background: #fff;
+        }
+
+        #clearTaskFilters {
+            border-radius: 12px;
+            border: 1px solid var(--tk-line);
+            background: #fafaff;
+            color: var(--tk-muted);
+            font-weight: 700;
+            padding: 0.65rem 1rem;
+            transition: all 0.15s ease;
+        }
+
+        #clearTaskFilters:hover {
+            background: #fff;
+            border-color: #c7bdf8;
+            color: var(--tk-accent);
+        }
+
+        .task-card .card-header {
+            padding: 22px 22px 8px !important;
+        }
+
+        .task-card .card-header h5 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .task-card .card-header small {
+            font-size: 0.85rem;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 400;
+            color: var(--tk-muted);
+        }
+
+        .task-card .card-body {
+            padding: 16px 22px 22px;
+        }
+
+        #tasksContainer > * {
+            border-radius: 16px !important;
+        }
+
+        #tasksContainer .card {
+            border: 1px solid var(--tk-line);
+            border-radius: 16px;
+            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.25);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #tasksContainer .card:hover {
+            transform: translateY(-3px);
+            border-color: #c7bdf8;
+            box-shadow: 0 16px 32px -20px rgba(109, 40, 217, 0.45);
+        }
+
+        .task-description {
+            color: var(--tk-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .task-meta {
+            font-size: 13px;
+            color: var(--tk-muted);
+        }
+
+        .task-meta i {
+            color: var(--tk-accent);
+        }
+
+        #tasksLoading {
+            color: var(--tk-muted);
+        }
+
+        #tasksLoading .spinner-border {
+            color: var(--tk-accent) !important;
+        }
+
+        .empty-state {
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .empty-state i {
+            font-size: 56px;
+            color: #c7bdf8;
+        }
+
+        .empty-state h5 {
+            font-weight: 800;
+            color: var(--tk-ink);
+        }
+
+        #taskMessage:not(:empty) {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* SUBMISSION MODAL */
+
+        #submissionModal .modal-content {
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        #submissionModal .modal-header {
+            background:
+                radial-gradient(300px 160px at 100% 0%, rgba(255,255,255,0.2), transparent 60%),
+                linear-gradient(120deg, #1e1b4b 0%, #6d28d9 55%, #0ea5e9 100%);
+            color: #fff;
+            border-bottom: none;
+            padding: 22px 24px;
+        }
+
+        #submissionModal .modal-header .modal-title {
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        #submissionModal .modal-header small {
+            color: rgba(255,255,255,0.85);
+        }
+
+        #submissionModal .modal-header .btn-close {
+            filter: invert(1) brightness(2);
+            opacity: 0.9;
+        }
+
+        #submissionModal .modal-body {
+            padding: 24px;
+        }
+
+        .submission-box {
+            background:
+                radial-gradient(300px 160px at 100% 0%, rgba(109, 40, 217, 0.08), transparent 60%),
+                #fafaff;
+            border: 1px dashed #d8d2f5;
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .submission-box h6 {
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .submission-box h6 .bi {
+            color: var(--tk-accent) !important;
+        }
+
+        #submissionModal .form-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--tk-ink);
+        }
+
+        #submissionModal .form-control {
+            border-radius: 12px;
+            border: 1px solid var(--tk-line);
+            padding: 0.7rem 0.9rem;
+            font-size: 0.92rem;
+            background: #fafaff;
+            box-shadow: none;
+        }
+
+        #submissionModal .form-control:focus {
+            border-color: var(--tk-accent);
+            box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.12);
+            background: #fff;
+        }
+
+        #submissionModal .modal-footer {
+            border-top: 1px solid var(--tk-line);
+            padding: 16px 24px;
+        }
+
+        #submissionModal .btn-light {
+            border-radius: 12px;
+            border: 1px solid var(--tk-line);
+            background: #fafaff;
+            font-weight: 700;
+            padding: 0.6rem 1.1rem;
+        }
+
+        #submitTaskButton {
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--tk-accent), var(--tk-accent-2));
+            color: #fff;
+            font-weight: 700;
+            padding: 0.65rem 1.2rem;
+            box-shadow: 0 14px 26px -14px rgba(109, 40, 217, 0.85);
+        }
+
+        #submitTaskButton:hover {
+            color: #fff;
+            filter: brightness(1.05);
+        }
+
+        #submitTaskButton:disabled {
+            opacity: 0.7;
+            box-shadow: none;
+        }
+
+        #submissionMessage:not(:empty) {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-100%) !important;
+            }
+
+            .sidebar.open {
+                transform: translateX(0) !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .task-filter {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .task-card .card-header,
+            .task-card .card-body {
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="bi bi-code-slash"></i>
+            </div>
+
+            <div>
+                <h5>CODEVENTURE</h5>
+                <small>INTERN PORTAL</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MY WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="../intern-dashboard.html" class="nav-item">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="./google-meet.html" class="nav-item">
+                <i class="bi bi-camera-video"></i>
+                <span>Google Meet</span>
+            </a>
+
+            <a href="./tasks.html" class="nav-item active">
+                <i class="bi bi-list-task"></i>
+                <span>My Tasks</span>
+            </a>
+
+            <a href="./exams.html" class="nav-item" id="myExamsNavLink">
+                <i class="bi bi-journal-check"></i>
+                <span>My Exams</span>
+            </a>
+
+            <a href="./attendance.html" class="nav-item">
+                <i class="bi bi-calendar-check"></i>
+                <span>My Attendance</span>
+            </a>
+
+            <a href="./payments.html" class="nav-item">
+                <i class="bi bi-wallet2"></i>
+                <span>My Payments</span>
+            </a>
+
+            <a href="./certificates.html" class="nav-item">
+                <i class="bi bi-award"></i>
+                <span>My Certificates</span>
+            </a>
+
+            <a href="./notifications.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <nav class="sidebar-nav">
+            <a href="./profile.html" class="nav-item">
+                <i class="bi bi-person-gear"></i>
+                <span>My Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+
+                <div class="user-avatar" id="internAvatar">I</div>
+
+                <div class="user-info">
+                    <strong id="internName">Intern</strong>
+                    <small>Intern</small>
+                </div>
+
+                <button class="logout-icon" id="logoutButton" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h4>My Tasks</h4>
+                    <p>View and submit your assigned tasks</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+                <div class="topbar-avatar" id="topbarAvatar">I</div>
+            </div>
+
+        </header>
+
+        <section class="page-content">
+
+            <div class="page-heading d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h3>My Tasks</h3>
+                    <p>Complete your assigned internship tasks on time.</p>
+                </div>
+
+                <button class="btn btn-outline-primary" id="refreshTasksButton">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+                </button>
+
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card task-card p-3 h-100">
+                        <small class="text-muted">Total Assigned</small>
+                        <h3 class="fw-bold mt-2 mb-0" id="totalTasks">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card task-card p-3 h-100">
+                        <small class="text-muted">Pending</small>
+                        <h3 class="fw-bold text-warning mt-2 mb-0" id="pendingTasks">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card task-card p-3 h-100">
+                        <small class="text-muted">Submitted</small>
+                        <h3 class="fw-bold text-primary mt-2 mb-0" id="submittedTasks">0</h3>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="card task-card p-3 h-100">
+                        <small class="text-muted">Approved</small>
+                        <h3 class="fw-bold text-success mt-2 mb-0" id="approvedTasks">0</h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FILTERS -->
+            <div class="card task-card mb-4">
+                <div class="card-body">
+
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-lg-5">
+                            <label class="form-label fw-semibold">Search Tasks</label>
+                            <input type="search"
+                                   class="form-control"
+                                   id="taskSearch"
+                                   placeholder="Search by task title...">
+                        </div>
+
+                        <div class="col-lg-4">
+                            <label class="form-label fw-semibold">Filter Status</label>
+
+                            <select class="form-select task-filter" id="taskStatusFilter">
+                                <option value="">All Tasks</option>
+                                <option value="assigned">Pending</option>
+                                <option value="submitted">Submitted</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <button class="btn btn-light w-100" id="clearTaskFilters">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Clear Filters
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- TASK LIST -->
+            <div class="card task-card">
+
+                <div class="card-header bg-white border-0 p-3">
+                    <h5 class="fw-bold mb-1">Assigned Tasks</h5>
+                    <small class="text-muted">
+                        Tasks assigned to your account by CodeVenture Admin.
+                    </small>
+                </div>
+
+                <div class="card-body">
+
+                    <div id="tasksLoading" class="text-center py-5">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="text-muted mt-2">Loading your tasks...</p>
+                    </div>
+
+                    <div id="tasksContainer" class="row g-3"></div>
+
+                    <div id="emptyTasks" class="empty-state d-none">
+                        <i class="bi bi-clipboard-check"></i>
+                        <h5 class="mt-3">No Tasks Assigned</h5>
+                        <p class="text-muted">
+                            Your assigned tasks will appear here.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="taskMessage" class="small mt-3"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- SUBMISSION MODAL -->
+<div class="modal fade" id="submissionModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content border-0 shadow">
+
+            <form id="taskSubmissionForm">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold">Submit Your Task</h5>
+                        <small class="text-muted" id="submissionTaskTitle">
+                            Task submission
+                        </small>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="submissionAssignmentId">
+
+                    <div class="submission-box mb-3">
+                        <h6 class="fw-bold">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Submission Instructions
+                        </h6>
+
+                        <p class="small text-muted mb-0">
+                            Provide your GitHub repository URL or submission
+                            details as required by the assigned task.
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            GitHub Repository URL
+                        </label>
+
+                        <input type="url"
+                               class="form-control"
+                               id="githubUrl"
+                               placeholder="https://github.com/username/project">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Submission Description
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="submissionText"
+                                  rows="4"
+                                  placeholder="Describe your completed work..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Project ZIP / PDF (Optional)
+                        </label>
+
+                        <input type="file"
+                               class="form-control"
+                               id="submissionFile"
+                               accept=".zip,.pdf">
+
+                        <small class="text-muted">
+                            Maximum file size: 10 MB.
+                        </small>
+                    </div>
+
+                    <div id="submissionMessage" class="small"></div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="submitTaskButton">
+                        <i class="bi bi-send me-1"></i>
+                        Submit Task
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="../js/intern-tasks.js"></script>
+
+</body>
+</html>

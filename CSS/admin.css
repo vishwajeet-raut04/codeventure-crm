@@ -1,0 +1,29 @@
+
+/* Admin dashboard specific styles */
+
+.admin-profile-name {
+    font-weight: 700;
+    color: #172033;
+}
+
+.admin-table-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.admin-dashboard-link {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.admin-dashboard-link:hover {
+    text-decoration: underline;
+}

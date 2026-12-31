@@ -1,0 +1,896 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Dashboard | CodeVenture</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/intern.css">
+
+    <style>
+        :root {
+            --db-accent: #6d28d9;
+            --db-accent-2: #0ea5e9;
+            --db-ink: #0f172a;
+            --db-muted: #6b7280;
+            --db-line: #e5e7eb;
+            --db-surface: #ffffff;
+            --db-bg: #f5f3ff;
+        }
+
+        body.dashboard-body {
+            background: var(--db-bg);
+        }
+
+        .intern-welcome-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: 30px 32px;
+            border-radius: 22px;
+            color: #fff;
+            background:
+                radial-gradient(500px 260px at 95% 0%, rgba(255,255,255,0.20), transparent 60%),
+                linear-gradient(120deg, #1e1b4b 0%, #6d28d9 55%, #0ea5e9 100%);
+            box-shadow: 0 24px 50px -24px rgba(109, 40, 217, 0.6);
+            overflow: hidden;
+        }
+
+        .intern-welcome-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 34px 34px;
+            pointer-events: none;
+        }
+
+        .intern-welcome-card > div {
+            position: relative;
+            z-index: 1;
+        }
+
+        .intern-welcome-card span {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 12px;
+        }
+
+        .intern-welcome-card h2 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .intern-welcome-card h2 strong {
+            color: #a5f3fc;
+            font-weight: 800;
+        }
+
+        .intern-welcome-card p {
+            margin: 0;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .welcome-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            backdrop-filter: blur(6px);
+            flex-shrink: 0;
+        }
+
+        .page-heading h2 {
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        .date-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--db-accent);
+            background: rgba(109, 40, 217, 0.1);
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .stat-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--db-surface);
+            border: 1px solid var(--db-line);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 28px -20px rgba(15, 23, 42, 0.25);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--db-accent), var(--db-accent-2));
+            opacity: 0.9;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: #c7bdf8;
+            box-shadow: 0 18px 34px -20px rgba(109, 40, 217, 0.45);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue { background: linear-gradient(135deg, #6d28d9, #0ea5e9); }
+        .stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-icon.purple { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+        .stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+
+        .stat-card p {
+            margin: 0 0 2px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--db-muted);
+        }
+
+        .stat-card h3 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin: 0;
+            color: var(--db-ink);
+            line-height: 1.1;
+        }
+
+        .stat-card small {
+            font-size: 0.75rem;
+            color: var(--db-muted);
+        }
+
+        .content-card {
+            background: var(--db-surface);
+            border: 1px solid var(--db-line);
+            border-radius: 18px;
+            padding: 24px 22px;
+            box-shadow: 0 12px 30px -20px rgba(15, 23, 42, 0.25);
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-heading h5 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            color: var(--db-ink);
+        }
+
+        .card-heading h5 .bi {
+            color: var(--db-accent) !important;
+        }
+
+        .card-heading p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--db-muted);
+        }
+
+        .card-heading a {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--db-accent);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .card-heading a:hover {
+            text-decoration: underline;
+        }
+
+        #googleMeetSection .p-4.rounded-3.bg-light {
+            background:
+                radial-gradient(400px 200px at 100% 0%, rgba(109, 40, 217, 0.10), transparent 60%),
+                #fafaff !important;
+            border: 1px dashed #d8d2f5;
+            border-radius: 16px !important;
+        }
+
+        #internJoinMeetingButton {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.7rem 1.15rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--db-accent), var(--db-accent-2));
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.92rem;
+            box-shadow: 0 14px 26px -14px rgba(109, 40, 217, 0.85);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+        }
+
+        #internJoinMeetingButton:hover {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 18px 32px -14px rgba(109, 40, 217, 0.95);
+        }
+
+        #googleMeetSection .badge.bg-success {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #dcfce7 !important;
+            color: #15803d !important;
+            border: 1px solid #86efac;
+            border-radius: 999px;
+            padding: 0.4rem 0.85rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        #googleMeetSection .badge.bg-success i {
+            display: none;
+        }
+
+        #googleMeetSection .badge.bg-success::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+            animation: cvSoftPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes cvSoftPulse {
+            0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35); }
+            50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.15); }
+        }
+
+        .progress {
+            background: #ede9fe;
+            border-radius: 20px !important;
+        }
+
+        #attendanceProgressBar {
+            background: linear-gradient(90deg, var(--db-accent), var(--db-accent-2)) !important;
+        }
+
+        .content-card .p-3.rounded.bg-light {
+            background: #fafaff !important;
+            border: 1px solid var(--db-line);
+            border-radius: 14px !important;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .content-card .p-3.rounded.bg-light:hover {
+            transform: translateY(-2px);
+            border-color: #c7bdf8;
+        }
+
+        .dashboard-table th,
+        .table th {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--db-muted);
+            border-bottom: 1px solid var(--db-line);
+        }
+
+        .table td {
+            font-size: 0.9rem;
+            color: var(--db-ink);
+            border-bottom-color: #f1f5f9;
+        }
+
+        .quick-actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quick-action {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--db-line);
+            background: #fafaff;
+            color: var(--db-ink);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .quick-action > .bi:first-child {
+            color: var(--db-accent);
+            font-size: 1.1rem;
+        }
+
+        .quick-action > .bi:last-child {
+            margin-left: auto;
+            color: var(--db-muted);
+            font-size: 0.85rem;
+        }
+
+        .quick-action:hover {
+            transform: translateX(3px);
+            border-color: #c7bdf8;
+            background: #fff;
+            color: var(--db-accent);
+        }
+
+        .notification-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .notification-list > * {
+            background: #fafaff;
+            border: 1px solid var(--db-line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.9rem;
+        }
+
+        #dashboardMessage:not(:empty) {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        @media (max-width: 1199.98px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .intern-welcome-card {
+                padding: 24px 20px;
+                border-radius: 18px;
+            }
+
+            .intern-welcome-card h2 {
+                font-size: 1.45rem;
+            }
+
+            .welcome-icon {
+                width: 58px;
+                height: 58px;
+                font-size: 1.5rem;
+            }
+
+            .content-card {
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-card h3 {
+                font-size: 1.45rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="bi bi-code-slash"></i>
+            </div>
+            <div>
+                <h5>CODEVENTURE</h5>
+                <small>INTERN PORTAL</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MY WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="./intern-dashboard.html" class="nav-item active">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="./intern-pages/google-meet.html" class="nav-item">
+                <i class="bi bi-camera-video"></i>
+                <span>Google Meet</span>
+            </a>
+
+            <a href="./intern-pages/tasks.html" class="nav-item">
+                <i class="bi bi-list-task"></i>
+                <span>My Tasks</span>
+            </a>
+
+            <!-- NEW: MY EXAMS -->
+            <a href="./intern-pages/exams.html" class="nav-item">
+                <i class="bi bi-journal-check"></i>
+                <span>My Exams</span>
+            </a>
+
+            <a href="./intern-pages/attendance.html" class="nav-item">
+                <i class="bi bi-calendar-check"></i>
+                <span>My Attendance</span>
+            </a>
+
+            <a href="./intern-pages/payments.html" class="nav-item">
+                <i class="bi bi-wallet2"></i>
+                <span>My Payments</span>
+            </a>
+
+            <a href="./intern-pages/certificates.html" class="nav-item">
+                <i class="bi bi-award"></i>
+                <span>My Certificates</span>
+            </a>
+
+            <a href="./intern-pages/notifications.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">ACCOUNT</div>
+
+        <nav class="sidebar-nav">
+            <a href="./intern-pages/profile.html" class="nav-item">
+                <i class="bi bi-person-gear"></i>
+                <span>My Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+
+                <div class="user-avatar" id="internAvatar">I</div>
+
+                <div class="user-info">
+                    <strong id="internName">Intern</strong>
+                    <small>Intern</small>
+                </div>
+
+                <button id="logoutButton" class="logout-icon" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h4>My Dashboard</h4>
+                    <p>Your internship workspace</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <button class="icon-button"
+                        title="Notifications"
+                        onclick="location.href='./intern-pages/notifications.html'">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <div class="topbar-avatar" id="topbarAvatar">I</div>
+
+            </div>
+
+        </header>
+
+        <section class="page-content">
+
+            <!-- WELCOME -->
+            <div class="intern-welcome-card">
+                <div>
+                    <span>WELCOME BACK</span>
+                    <h2>Hello, <strong id="welcomeName">Intern</strong>!</h2>
+                    <p>Keep learning, keep building, and make progress every day.</p>
+                </div>
+
+                <div class="welcome-icon">
+                    <i class="bi bi-rocket-takeoff"></i>
+                </div>
+            </div>
+
+            <!-- OVERVIEW -->
+            <div class="page-heading mt-4">
+                <div>
+                    <h2>My Overview</h2>
+                    <p>Track your internship progress.</p>
+                </div>
+                <span class="date-label" id="currentDate"></span>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="bi bi-list-task"></i>
+                    </div>
+                    <div>
+                        <p>Assigned Tasks</p>
+                        <h3 id="assignedTasks">--</h3>
+                        <small>Your total assignments</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <p>Completed Tasks</p>
+                        <h3 id="completedTasks">--</h3>
+                        <small>Approved tasks</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <p>Attendance Progress</p>
+                        <h3><span id="attendanceProgress">0</span>%</h3>
+                        <small id="totalClassDays">0 Total Class Days</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-award"></i>
+                    </div>
+                    <div>
+                        <p>Certificates</p>
+                        <h3 id="certificateCount">--</h3>
+                        <small>Issued certificates</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- GOOGLE MEET SECTION -->
+            <div class="content-card mt-4" id="googleMeetSection">
+
+                <div class="card-heading">
+                    <div>
+                        <h5>
+                            <i class="bi bi-camera-video me-2"></i>
+                            Google Meet Session
+                        </h5>
+                        <p>Join your online internship training session.</p>
+                    </div>
+
+                    <span class="badge bg-success">
+                        <i class="bi bi-circle-fill me-1"></i>
+                        Online Training
+                    </span>
+                </div>
+
+                <div class="p-4 rounded-3 bg-light">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                        <div class="stat-icon blue">
+                            <i class="bi bi-camera-video"></i>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">CodeVenture Live Training</h6>
+                            <p class="text-muted mb-0" id="internMeetMessage">
+                                Loading meeting link...
+                            </p>
+                        </div>
+
+                        <a href="#"
+                           id="internJoinMeetingButton"
+                           class="btn btn-primary px-4"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           style="display:none;">
+
+                            <i class="bi bi-camera-video-fill me-2"></i>
+                            Join Google Meet
+
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ATTENDANCE PROGRESS -->
+            <div class="content-card mt-4">
+
+                <div class="card-heading">
+                    <div>
+                        <h5>My Attendance Progress</h5>
+                        <p>Your attendance based on admin-marked class days.</p>
+                    </div>
+                    <a href="./intern-pages/attendance.html">View Attendance</a>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-semibold">Overall Attendance</span>
+                        <strong id="attendanceProgressLabel">0%</strong>
+                    </div>
+
+                    <div class="progress" style="height: 12px; border-radius: 20px;">
+                        <div id="attendanceProgressBar"
+                             class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width: 0%; border-radius: 20%;"
+                             aria-valuenow="0"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded bg-light">
+                            <small class="text-muted">Present Days</small>
+                            <h4 class="text-success mb-0" id="presentDays">0</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded bg-light">
+                            <small class="text-muted">Absent Days</small>
+                            <h4 class="text-danger mb-0" id="absentDays">0</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded bg-light">
+                            <small class="text-muted">Holidays</small>
+                            <h4 class="text-info mb-0" id="holidayDays">0</h4>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded bg-light">
+                            <small class="text-muted">Leave Days</small>
+                            <h4 class="text-warning mb-0" id="leaveDays">0</h4>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- DASHBOARD GRID -->
+            <div class="dashboard-grid mt-4">
+
+                <div class="content-card">
+                    <div class="card-heading">
+                        <div>
+                            <h5>My Recent Tasks</h5>
+                            <p>Your assigned work</p>
+                        </div>
+                        <a href="./intern-pages/tasks.html">View All</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myRecentTasks">
+                                <tr>
+                                    <td colspan="3" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-heading">
+                        <div>
+                            <h5>Quick Access</h5>
+                            <p>Manage your internship</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+
+                        <a href="./intern-pages/tasks.html" class="quick-action">
+                            <i class="bi bi-upload"></i>
+                            <span>Submit Task</span>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <!-- NEW: AVAILABLE EXAMS -->
+                        <a href="./intern-pages/exams.html" class="quick-action">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Available Exams</span>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="./intern-pages/attendance.html" class="quick-action">
+                            <i class="bi bi-calendar2-week"></i>
+                            <span>View Attendance</span>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="./intern-pages/payments.html" class="quick-action">
+                            <i class="bi bi-credit-card"></i>
+                            <span>Payment Details</span>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="./intern-pages/certificates.html" class="quick-action">
+                            <i class="bi bi-patch-check"></i>
+                            <span>My Certificates</span>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div class="content-card mt-4">
+                <div class="card-heading">
+                    <div>
+                        <h5>Latest Notifications</h5>
+                        <p>Updates from CodeVenture Admin</p>
+                    </div>
+                    <a href="./intern-pages/notifications.html">View All</a>
+                </div>
+
+                <div id="myNotifications" class="notification-list">
+                    <p class="text-muted">Loading notifications...</p>
+                </div>
+            </div>
+
+            <!-- PAYMENT DETAILS -->
+            <div class="content-card mt-4">
+                <div class="card-heading">
+                    <div>
+                        <h5>My Payments</h5>
+                        <p>View your payment records and verification status.</p>
+                    </div>
+                    <a href="./intern-pages/payments.html">View All</a>
+                </div>
+
+                <div id="myPaymentSummary" class="mb-4">
+                    <p class="text-muted">Loading payment summary...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Payment Type</th>
+                                <th>Amount</th>
+                                <th>Payment Date</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myPaymentsTable">
+                            <tr>
+                                <td colspan="5" class="text-center">Loading payments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="dashboardMessage" class="dashboard-message"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module" src="./js/intern.js"></script>
+<script type="module" src="./js/intern-notifications.js"></script>
+
+</body>
+</html>
+```
+

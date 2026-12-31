@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management | CodeVenture CRM</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <style>
+        .tasks-page .task-stat-card,
+        .tasks-page .task-content-card {
+            background: #fff;
+            border: 1px solid #e5eaf2;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .tasks-page .task-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-height: 100px;
+        }
+
+        .tasks-page .stat-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #edf4ff;
+            color: #2563eb;
+            font-size: 21px;
+        }
+
+        .tasks-page .stat-label {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .tasks-page .stat-number {
+            font-size: 25px;
+            font-weight: 700;
+            margin: 0;
+            color: #172b4d;
+        }
+
+        .tasks-page .task-table th {
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            padding: 14px;
+        }
+
+        .tasks-page .task-table td {
+            padding: 14px;
+            vertical-align: middle;
+        }
+
+        .tasks-page .page-heading {
+            font-weight: 700;
+            color: #172b4d;
+        }
+
+        .tasks-page .table-responsive {
+            border-radius: 10px;
+        }
+
+        .tasks-page .task-content-card {
+            min-width: 0;
+        }
+
+        @media(max-width: 768px) {
+            .tasks-page .task-stat-card {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="bi bi-code-slash"></i>
+            </div>
+            <div>
+                <h5>CODEVENTURE</h5>
+                <small>CRM ADMIN</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="../admin-dashboard.html" class="nav-item">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="../admin-dashboard.html#joinUsSection" class="nav-item">
+                <i class="bi bi-camera-video"></i>
+                <span>Join Us</span>
+            </a>
+
+            <a href="interns.html" class="nav-item">
+                <i class="bi bi-people"></i>
+                <span>Intern Management</span>
+            </a>
+
+            <a href="tasks.html" class="nav-item active">
+                <i class="bi bi-list-task"></i>
+                <span>Task Management</span>
+            </a>
+
+            <a href="attendance.html" class="nav-item">
+                <i class="bi bi-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="payments.html" class="nav-item">
+                <i class="bi bi-wallet2"></i>
+                <span>Payments</span>
+            </a>
+
+            <a href="certificates.html" class="nav-item">
+                <i class="bi bi-award"></i>
+                <span>Certificates</span>
+            </a>
+
+            <a href="notifications.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+            </a>
+
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">A</div>
+                <div class="user-info">
+                    <strong>Administrator</strong>
+                    <small>Admin Account</small>
+                </div>
+                <button class="logout-icon" id="logoutButton"
+                        type="button" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h4>Task Management</h4>
+                    <p>Manage intern assignments and submissions</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <button class="icon-button" type="button" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="topbar-avatar">A</div>
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content tasks-page">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Task Management</h2>
+                    <p>Create, assign and review intern tasks.</p>
+                </div>
+
+                <button class="btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#taskModal">
+                    <i class="bi bi-plus-lg"></i>
+                    Create Task
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="task-stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-list-task"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Total Tasks</p>
+                            <h3 class="stat-number" id="totalTasks">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="task-stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-send"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Assigned</p>
+                            <h3 class="stat-number" id="assignedTasks">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="task-stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-file-earmark-check"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Submitted</p>
+                            <h3 class="stat-number" id="submittedTasks">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="task-stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div>
+                            <p class="stat-label">Reviewed</p>
+                            <h3 class="stat-number" id="reviewedTasks">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TASK TABLE -->
+            <div class="task-content-card">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">All Tasks</h5>
+                        <small class="text-muted">
+                            Manage and monitor intern assignments.
+                        </small>
+                    </div>
+
+                    <button class="btn btn-outline-primary btn-sm"
+                            id="refreshTasksButton" type="button">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- FILTERS -->
+                <div class="row g-3 mb-3">
+
+                    <div class="col-lg-5 col-md-6">
+                        <input type="search"
+                               class="form-control"
+                               id="taskSearch"
+                               placeholder="Search tasks...">
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <select class="form-select" id="taskStatusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="assigned">Assigned</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle task-table">
+
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Category</th>
+                                <th>Deadline</th>
+                                <th>Assigned To</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="taskTableBody">
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center text-muted py-4">
+                                    Loading tasks...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <p id="taskMessage" class="small text-muted mb-0"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- CREATE TASK MODAL -->
+<div class="modal fade" id="taskModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <form id="taskForm">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Create New Task</h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="taskId">
+
+                    <div class="mb-3">
+                        <label class="form-label">Task Title</label>
+                        <input class="form-control" id="taskTitle"
+                               required maxlength="150">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description / Instructions</label>
+                        <textarea class="form-control" id="taskDescription"
+                                  rows="4" required></textarea>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="taskCategory" required>
+                                <option value="">Select category</option>
+                                <option>Flutter</option>
+                                <option>Dart</option>
+                                <option>UI/UX</option>
+                                <option>Web Development</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Difficulty</label>
+                            <select class="form-select" id="taskDifficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Deadline</label>
+                            <input type="date" class="form-control"
+                                   id="taskDeadline" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Marks</label>
+                            <input type="number" class="form-control"
+                                   id="taskMarks" min="1" max="100" value="10">
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Assign To</label>
+
+                        <select class="form-select" id="taskInterns"
+                                multiple required>
+
+                            <option value="__ALL__">
+                                All Interns — Select all active interns
+                            </option>
+
+                            <option disabled>
+                                Loading active interns...
+                            </option>
+
+                        </select>
+
+                        <small class="text-muted">
+                            Select “All Interns” to assign this task to every active intern, or select individual interns.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary"
+                            id="saveTaskButton">
+                        Save Task
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- TASK REVIEW MODAL -->
+<div class="modal fade" id="taskReviewModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form id="taskReviewForm">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Review Submission</h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="reviewSubmissionId">
+
+                    <div id="submissionDetails" class="mb-3"></div>
+
+                    <label class="form-label">Marks</label>
+                    <input type="number" class="form-control mb-3"
+                           id="reviewMarks" min="0">
+
+                    <label class="form-label">Feedback</label>
+                    <textarea class="form-control" id="reviewFeedback"
+                              rows="3"></textarea>
+
+                    <label class="form-label mt-3">Decision</label>
+                    <select class="form-select" id="reviewDecision" required>
+                        <option value="approved">Approve</option>
+                        <option value="rejected">Reject</option>
+                    </select>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Submit Review
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="../js/tasks.js"></script>
+
+</body>
+</html>
