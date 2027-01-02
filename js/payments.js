@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 const PAYMENT_BUCKET = "payment-screenshots";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const INTERNSHIP_FEE = 5500;
 
 let adminProfile = null;
 let payments = [];
@@ -142,7 +143,7 @@ async function loadInterns() {
     select.innerHTML = `
         <option value="">Select Intern</option>
         ${interns.map(intern => `
-            <option value="${intern.id}">
+            <option value="${escapeHTML(intern.id)}">
                 ${escapeHTML(intern.full_name || intern.login_id)}
                 (${escapeHTML(intern.login_id || "")})
             </option>
@@ -162,7 +163,7 @@ async function loadPayments() {
     if (tbody) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center">Loading payments...</td>
+                <td colspan="7" class="text-center">Loading payments...</td>
             </tr>
         `;
     }
@@ -178,7 +179,158 @@ async function loadPayments() {
 
     renderPayments();
     updateStatistics();
+    updateFinancialOverview();
 }
+
+// ======================================
+// FINANCIAL OVERVIEW
+// ======================================
+
+function updateFinancialOverview() {
+
+    // Expected fees = Active interns x ₹5,500
+    const totalExpected = interns.length * INTERNSHIP_FEE;
+
+    // Only verified payments count as received.
+    const totalReceived = payments
+        .filter(payment => payment.status === "verified")
+        .reduce((sum, payment) => {
+            return sum + (Number(payment.amount) || 0);
+        }, 0);
+
+    // Pending payments waiting for admin verification.
+    const totalPending = payments
+        .filter(payment => payment.status === "pending")
+        .reduce((sum, payment) => {
+            return sum + (Number(payment.amount) || 0);
+        }, 0);
+
+    // Remaining balance after verified payments.
+    const remainingBalance = Math.max(
+        0,
+        totalExpected - totalReceived
+    );
+
+    if ($("totalExpectedFees")) {
+        $("totalExpectedFees").textContent =
+            formatAmount(totalExpected);
+    }
+
+    if ($("totalReceivedAmount")) {
+        $("totalReceivedAmount").textContent =
+            formatAmount(totalReceived);
+    }
+
+    if ($("pendingPaymentAmount")) {
+        $("pendingPaymentAmount").textContent =
+            formatAmount(totalPending);
+    }
+
+    if ($("remainingBalance")) {
+        $("remainingBalance").textContent =
+            formatAmount(remainingBalance);
+    }
+
+    renderInternPaymentSummary();
+}
+
+// ======================================
+// INTERN-WISE PAYMENT SUMMARY
+// ======================================
+
+function renderInternPaymentSummary() {
+    const tbody = $("internPaymentSummary");
+
+    if (!tbody) return;
+
+    if (!interns.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                    No active interns found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = interns.map(intern => {
+
+        const internPayments = payments.filter(
+            payment => payment.intern_id === intern.id
+        );
+
+        // Verified amount paid by this intern.
+        const paidAmount = internPayments
+            .filter(payment => payment.status === "verified")
+            .reduce((sum, payment) => {
+                return sum + (Number(payment.amount) || 0);
+            }, 0);
+
+        // Pending amount waiting for verification.
+        const pendingAmount = internPayments
+            .filter(payment => payment.status === "pending")
+            .reduce((sum, payment) => {
+                return sum + (Number(payment.amount) || 0);
+            }, 0);
+
+        // Remaining amount after verified payments.
+        const remainingAmount = Math.max(
+            0,
+            INTERNSHIP_FEE - paidAmount
+        );
+
+        let paymentStatus = "Unpaid";
+        let statusClass = "text-danger";
+
+        if (paidAmount >= INTERNSHIP_FEE) {
+            paymentStatus = "Paid";
+            statusClass = "text-success";
+        } else if (paidAmount > 0) {
+            paymentStatus = "Partially Paid";
+            statusClass = "text-primary";
+        }
+
+        return `
+            <tr>
+                <td class="fw-semibold">
+                    ${escapeHTML(intern.full_name || "-")}
+                </td>
+
+                <td>
+                    ${escapeHTML(intern.login_id || "-")}
+                </td>
+
+                <td>
+                    ${formatAmount(INTERNSHIP_FEE)}
+                </td>
+
+                <td class="text-success fw-semibold">
+                    ${formatAmount(paidAmount)}
+                </td>
+
+                <td class="text-warning">
+                    ${formatAmount(pendingAmount)}
+                </td>
+
+                <td class="text-danger fw-semibold">
+                    ${formatAmount(remainingAmount)}
+                </td>
+
+                <td>
+                    <span class="${statusClass} fw-semibold">
+                        ${paymentStatus}
+                    </span>
+                </td>
+            </tr>
+        `;
+
+    }).join("");
+}
+
+// ======================================
+// RENDER PAYMENT RECORDS
+// ======================================
 
 function renderPayments() {
     const tbody = $("paymentTableBody");
@@ -191,6 +343,7 @@ function renderPayments() {
         const intern = interns.find(item => item.id === payment.intern_id);
 
         const name = intern?.full_name || intern?.login_id || "";
+
         const matchesSearch =
             name.toLowerCase().includes(search) ||
             String(payment.transaction_reference || "").toLowerCase().includes(search);
@@ -203,7 +356,7 @@ function renderPayments() {
     if (!filtered.length) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center text-muted py-4">
+                <td colspan="7" class="text-center text-muted py-4">
                     No payments found.
                 </td>
             </tr>
@@ -218,19 +371,27 @@ function renderPayments() {
         return `
             <tr>
                 <td>${escapeHTML(internName)}</td>
+
                 <td>${escapeHTML(paymentTypeLabel(payment.fee_type))}</td>
+
                 <td>${formatAmount(payment.amount)}</td>
+
                 <td>${formatDate(payment.payment_date)}</td>
-                <td>${escapeHTML(payment.transaction_reference || "-")}</td>
+
+                <td>
+                    ${escapeHTML(payment.transaction_reference || "-")}
+                </td>
+
                 <td>${statusBadge(payment.status)}</td>
+
                 <td>
                     <button class="btn btn-sm btn-outline-primary"
-                        onclick="editPayment('${payment.id}')">
+                        onclick="editPayment('${escapeHTML(payment.id)}')">
                         <i class="bi bi-pencil"></i>
                     </button>
 
                     <button class="btn btn-sm btn-outline-info"
-                        onclick="reviewPayment('${payment.id}')">
+                        onclick="reviewPayment('${escapeHTML(payment.id)}')">
                         <i class="bi bi-eye"></i>
                     </button>
                 </td>
@@ -545,6 +706,7 @@ function setupEvents() {
         "click",
         async () => {
             try {
+                await loadInterns();
                 await loadPayments();
             } catch (error) {
                 showMessage(error.message, "danger");
@@ -562,7 +724,7 @@ function setupEvents() {
     });
 
     $("menuToggle")?.addEventListener("click", () => {
-        $("sidebar")?.classList.toggle("open");
+        document.querySelector(".sidebar")?.classList.toggle("open");
     });
 }
 

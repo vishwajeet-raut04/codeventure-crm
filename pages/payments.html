@@ -30,59 +30,58 @@
             </div>
         </div>
 
-        
-<div class="sidebar-nav">
+        <div class="sidebar-nav">
 
-    <small class="sidebar-label">MAIN MENU</small>
+            <small class="sidebar-label">MAIN MENU</small>
 
-    <a href="../admin-dashboard.html" class="nav-item">
-        <i class="bi bi-grid"></i>
-        <span>Dashboard</span>
-    </a>
+            <a href="../admin-dashboard.html" class="nav-item">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
 
-    <a href="../admin-dashboard.html#joinUsSection" class="nav-item">
-        <i class="bi bi-camera-video"></i>
-        <span>Join Us</span>
-    </a>
+            <a href="../admin-dashboard.html#joinUsSection" class="nav-item">
+                <i class="bi bi-camera-video"></i>
+                <span>Join Us</span>
+            </a>
 
-    <a href="interns.html" class="nav-item">
-        <i class="bi bi-people"></i>
-        <span>Intern Management</span>
-    </a>
+            <a href="interns.html" class="nav-item">
+                <i class="bi bi-people"></i>
+                <span>Intern Management</span>
+            </a>
 
-    <a href="tasks.html" class="nav-item">
-        <i class="bi bi-list-task"></i>
-        <span>Task Management</span>
-    </a>
+            <a href="tasks.html" class="nav-item">
+                <i class="bi bi-list-task"></i>
+                <span>Task Management</span>
+            </a>
 
-    <a href="attendance.html" class="nav-item">
-        <i class="bi bi-calendar-check"></i>
-        <span>Attendance</span>
-    </a>
+            <a href="attendance.html" class="nav-item">
+                <i class="bi bi-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
 
-    <a href="payments.html" class="nav-item active">
-        <i class="bi bi-credit-card"></i>
-        <span>Payments</span>
-    </a>
+            <a href="payments.html" class="nav-item active">
+                <i class="bi bi-credit-card"></i>
+                <span>Payments</span>
+            </a>
 
-    <a href="certificates.html" class="nav-item">
-        <i class="bi bi-award"></i>
-        <span>Certificates</span>
-    </a>
+            <a href="certificates.html" class="nav-item">
+                <i class="bi bi-award"></i>
+                <span>Certificates</span>
+            </a>
 
-    <small class="sidebar-label">MANAGEMENT</small>
+            <small class="sidebar-label">MANAGEMENT</small>
 
-    <a href="notifications.html" class="nav-item">
-        <i class="bi bi-bell"></i>
-        <span>Notifications</span>
-    </a>
+            <a href="notifications.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span>Notifications</span>
+            </a>
 
-    <a href="reports.html" class="nav-item">
-        <i class="bi bi-bar-chart"></i>
-        <span>Reports</span>
-    </a>
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>Reports</span>
+            </a>
 
-</div>
+        </div>
 
         <div class="sidebar-bottom">
             <div class="sidebar-user">
@@ -133,12 +132,115 @@
                 </div>
 
                 <button class="btn btn-primary"
+                        id="addPaymentButton"
                         data-bs-toggle="modal"
                         data-bs-target="#paymentModal">
                     <i class="bi bi-plus-lg me-1"></i>
                     Add Payment
                 </button>
 
+            </div>
+
+            <!-- FINANCIAL OVERVIEW -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 p-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h5 class="fw-bold mb-1">Financial Overview</h5>
+                            <small class="text-muted">
+                                Internship fee calculation based on active interns.
+                            </small>
+                        </div>
+
+                        <span class="badge text-bg-primary">
+                            Fee Per Intern: ₹5,500
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border p-3 h-100">
+                                <small class="text-muted">Total Expected Fees</small>
+                                <h3 class="fw-bold text-primary mt-2 mb-0"
+                                    id="totalExpectedFees">₹0</h3>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border p-3 h-100">
+                                <small class="text-muted">Total Received</small>
+                                <h3 class="fw-bold text-success mt-2 mb-0"
+                                    id="totalReceivedAmount">₹0</h3>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border p-3 h-100">
+                                <small class="text-muted">Pending Verification</small>
+                                <h3 class="fw-bold text-warning mt-2 mb-0"
+                                    id="pendingPaymentAmount">₹0</h3>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border p-3 h-100">
+                                <small class="text-muted">Remaining Balance</small>
+                                <h3 class="fw-bold text-danger mt-2 mb-0"
+                                    id="remainingBalance">₹0</h3>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERN-WISE PAYMENT SUMMARY -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 p-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">Intern-wise Payment Summary</h5>
+                        <small class="text-muted">
+                            Individual fee, paid amount, pending amount and remaining balance.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Intern Name</th>
+                                    <th>Login ID</th>
+                                    <th>Total Fee</th>
+                                    <th>Paid</th>
+                                    <th>Pending</th>
+                                    <th>Remaining</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="internPaymentSummary">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        Loading payment summary...
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
             </div>
 
             <!-- PAYMENT STATISTICS -->
@@ -149,7 +251,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <small class="text-muted">Total Payments</small>
-                                <h3 class="fw-bold mb-0 mt-2" id="totalPayments">₹0</h3>
+                                <h3 class="fw-bold mb-0 mt-2" id="totalPayments">0</h3>
                             </div>
                             <div class="fs-2 text-primary">
                                 <i class="bi bi-wallet2"></i>
@@ -163,7 +265,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <small class="text-muted">Verified Payments</small>
-                                <h3 class="fw-bold text-success mb-0 mt-2" id="verifiedPayments">₹0</h3>
+                                <h3 class="fw-bold text-success mb-0 mt-2" id="verifiedPayments">0</h3>
                             </div>
                             <div class="fs-2 text-success">
                                 <i class="bi bi-check-circle"></i>
@@ -177,7 +279,7 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <small class="text-muted">Pending Payments</small>
-                                <h3 class="fw-bold text-warning mb-0 mt-2" id="pendingPayments">₹0</h3>
+                                <h3 class="fw-bold text-warning mb-0 mt-2" id="pendingPayments">0</h3>
                             </div>
                             <div class="fs-2 text-warning">
                                 <i class="bi bi-hourglass-split"></i>
@@ -259,6 +361,7 @@
                                     <th>Fee Type</th>
                                     <th>Amount</th>
                                     <th>Date</th>
+                                    <th>Reference</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
@@ -266,7 +369,7 @@
 
                             <tbody id="paymentTableBody">
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
+                                    <td colspan="7" class="text-center text-muted py-4">
                                         Loading payments...
                                     </td>
                                 </tr>
